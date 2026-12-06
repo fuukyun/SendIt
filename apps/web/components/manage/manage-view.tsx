@@ -1,6 +1,7 @@
 'use client';
 
 import { parseManageFragment } from '@sendit/shared';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { saveToHistory } from '@/lib/history';
 import { FileSummary } from '@/components/file-summary';
@@ -22,11 +23,31 @@ export function ManageView({ transferId }: { transferId: string }) {
   const [tokens, setTokens] = useState<Tokens | null | undefined>(undefined);
   useEffect(() => setTokens(parseManageFragment(window.location.hash)), []);
 
-  if (tokens === undefined) return null;
-  if (tokens === null) {
+  if (tokens === undefined) {
     return (
       <Card>
+        <h1 className="sr-only">{t.manage.title}</h1>
+        <div
+          role="status"
+          className="flex items-center justify-center gap-3 py-12 text-sm text-muted"
+        >
+          <Spinner />
+          <span>{t.manage.loading}</span>
+        </div>
+      </Card>
+    );
+  }
+  if (tokens === null) {
+    return (
+      <Card className="space-y-5">
+        <h1 className="text-xl font-bold tracking-tight text-ink">{t.manage.title}</h1>
         <Alert tone="error">{t.manage.invalidLink}</Alert>
+        <Link
+          href="/history"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          {t.nav.history}
+        </Link>
       </Card>
     );
   }
@@ -73,17 +94,37 @@ function ManagePanel({ transferId, tokens }: { transferId: string; tokens: Token
 
   if (state.kind === 'loading') {
     return (
-      <Card className="flex justify-center py-16 text-muted">
-        <Spinner />
+      <Card>
+        <h1 className="sr-only">{t.manage.title}</h1>
+        <div
+          role="status"
+          className="flex items-center justify-center gap-3 py-12 text-sm text-muted"
+        >
+          <Spinner />
+          <span>{t.manage.loading}</span>
+        </div>
       </Card>
     );
   }
   if (state.kind !== 'loaded') {
     return (
-      <Card>
+      <Card className="space-y-5">
+        <h1 className="text-xl font-bold tracking-tight text-ink">{t.manage.title}</h1>
         <Alert tone="error">
           {state.kind === 'not-found' ? t.manage.notFound : t.common.error}
         </Alert>
+        {state.kind === 'error' ? (
+          <Button variant="secondary" block onClick={() => void refresh()}>
+            {t.common.retry}
+          </Button>
+        ) : (
+          <Link
+            href="/history"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            {t.nav.history}
+          </Link>
+        )}
       </Card>
     );
   }
@@ -94,26 +135,32 @@ function ManagePanel({ transferId, tokens }: { transferId: string; tokens: Token
 
   return (
     <Card className="space-y-6">
-      <h1 className="text-xl font-bold">{transfer.title || t.manage.title}</h1>
+      <h1 className="text-xl font-bold tracking-tight break-words text-ink">
+        {transfer.title || t.manage.title}
+      </h1>
       <FileSummary name={transfer.file.name} size={transfer.file.size} />
       <TransferStatusAlert transfer={transfer} />
 
       {transfer.status === 'READY' && <CopyField label={t.result.shareLink} value={shareUrl} />}
 
-      <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-subtle px-3 py-2.5">
-          <dt className="text-muted">{t.manage.downloads}</dt>
-          <dd className="font-medium tabular-nums">
+      <dl className="grid grid-cols-1 gap-3 border-t border-dashed border-line pt-5 text-sm sm:grid-cols-2">
+        <div className="rounded-md border border-line bg-subtle/70 px-3.5 py-2.5">
+          <dt className="text-xs text-muted">{t.manage.downloads}</dt>
+          <dd className="mt-0.5 font-mono font-medium text-ink tabular-nums">
             {t.manage.downloadsValue(transfer.downloadCount, transfer.maxDownloads)}
           </dd>
         </div>
-        <div className="rounded-xl bg-subtle px-3 py-2.5">
-          <dt className="text-muted">{t.result.expiresAt}</dt>
-          <dd className="font-medium">{formatDateTime(transfer.expiresAt)}</dd>
+        <div className="rounded-md border border-line bg-subtle/70 px-3.5 py-2.5">
+          <dt className="text-xs text-muted">{t.result.expiresAt}</dt>
+          <dd className="mt-0.5 font-mono font-medium text-ink tabular-nums">
+            {formatDateTime(transfer.expiresAt)}
+          </dd>
         </div>
-        <div className="col-span-2 rounded-xl bg-subtle px-3 py-2.5">
-          <dt className="text-muted">{t.manage.created}</dt>
-          <dd className="font-medium">{formatDateTime(transfer.createdAt)}</dd>
+        <div className="rounded-md border border-line bg-subtle/70 px-3.5 py-2.5 sm:col-span-2">
+          <dt className="text-xs text-muted">{t.manage.created}</dt>
+          <dd className="mt-0.5 font-mono font-medium text-ink tabular-nums">
+            {formatDateTime(transfer.createdAt)}
+          </dd>
         </div>
       </dl>
 

@@ -25,9 +25,11 @@ export function CopyField({ label, value, hint }: { label: string; value: string
     }
   }
 
+  const buttonLabel = copied ? t.common.copied : t.common.copy;
+
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <div className="flex gap-2">
@@ -36,11 +38,17 @@ export function CopyField({ label, value, hint }: { label: string; value: string
           readOnly
           value={value}
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-subtle px-3 py-2.5 font-mono text-sm text-ink"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-subtle px-3 py-2.5 font-mono text-xs text-ink focus:border-brand-500 focus:outline-2 focus:outline-offset-0 focus:outline-brand-500/30 sm:text-sm"
         />
-        <Button variant="secondary" onClick={copy} aria-live="polite" className="shrink-0">
+        <Button
+          variant="secondary"
+          onClick={copy}
+          aria-live="polite"
+          aria-label={buttonLabel}
+          className="min-w-11 shrink-0 px-3 sm:px-4"
+        >
           {copied ? <CheckIcon /> : <CopyIcon />}
-          <span className="hidden sm:inline">{copied ? t.common.copied : t.common.copy}</span>
+          <span className="hidden sm:inline">{buttonLabel}</span>
         </Button>
       </div>
       {hint && <p className="text-xs leading-relaxed text-muted">{hint}</p>}

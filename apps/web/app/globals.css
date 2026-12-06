@@ -1,36 +1,85 @@
 @import 'tailwindcss';
 
-/* Semantic colors; components use these names, so dark mode only changes them here. */
-@theme {
-  --color-brand-50: oklch(0.97 0.02 265);
-  --color-brand-100: oklch(0.93 0.04 265);
-  --color-brand-500: oklch(0.6 0.19 265);
-  --color-brand-600: oklch(0.53 0.2 265);
-  --color-brand-700: oklch(0.46 0.19 265);
+/* Allow manual .dark class toggle (R-21 / R-34) alongside CSS variables. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-page: oklch(0.985 0.003 265);
-  --color-surface: #fff;
-  --color-subtle: oklch(0.965 0.006 265);
-  --color-line: oklch(0.91 0.01 265);
-  --color-ink: oklch(0.22 0.02 265);
-  --color-muted: oklch(0.5 0.02 265);
+/*
+ * SendIt palette: warm archival paper + deep ink + signal vermilion accent.
+ * 2 neutral surfaces + 1 deliberate accent (R-29). All text pairs >= 4.5:1 (R-25).
+ */
+@theme {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-50: #fdf1ec;
+  --color-brand-100: #fadcd1;
+  --color-brand-500: #d9441e;
+  --color-brand-600: #c23714;
+  --color-brand-700: #9e2b0e;
+  --color-brand-text: #b83311;
+
+  --color-page: #f5f2eb;
+  --color-surface: #fffdf9;
+  --color-subtle: #ede8df;
+  --color-line: #d6cfc2;
+  --color-ink: #1b1917;
+  --color-muted: #57524b;
+  --color-danger-text: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-page: oklch(0.17 0.015 265);
-    --color-surface: oklch(0.21 0.017 265);
-    --color-subtle: oklch(0.26 0.018 265);
-    --color-line: oklch(0.32 0.02 265);
-    --color-ink: oklch(0.95 0.01 265);
-    --color-muted: oklch(0.7 0.02 265);
-    --color-brand-50: oklch(0.28 0.06 265);
-    --color-brand-100: oklch(0.33 0.08 265);
-    color-scheme: dark;
+.dark {
+  --color-page: #141311;
+  --color-surface: #1d1b18;
+  --color-subtle: #282520;
+  --color-line: #3d3831;
+  --color-ink: #f3efe8;
+  --color-muted: #b5ada3;
+  --color-brand-50: #331b14;
+  --color-brand-100: #4a251a;
+  --color-brand-500: #e85832;
+  --color-brand-600: #c73916;
+  --color-brand-700: #a82e10;
+  --color-brand-text: #f37453;
+  --color-danger-text: #fca5a5;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Interactive pointer affordance (R-39). */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
   }
 }
 
-body {
-  background: var(--color-page);
-  color: var(--color-ink);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

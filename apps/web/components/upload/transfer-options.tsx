@@ -2,7 +2,7 @@
 
 import { LIMITS } from '@sendit/shared';
 import { useId, useState } from 'react';
-import { EyeIcon } from '@/components/ui/icons';
+import { EyeIcon, EyeOffIcon } from '@/components/ui/icons';
 import { t } from '@/lib/i18n';
 
 export interface TransferSettings {
@@ -30,7 +30,7 @@ export function settingsError(settings: TransferSettings): string | null {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand-500 focus:outline-2 focus:outline-brand-500/30';
+  'min-h-11 w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand-500 focus:outline-2 focus:outline-offset-0 focus:outline-brand-500/30';
 
 function Field({
   label,
@@ -43,7 +43,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
         {label}
       </label>
       {children}
@@ -70,10 +70,8 @@ export function TransferOptions({
   );
 
   return (
-    <fieldset disabled={disabled} className="space-y-4">
-      <legend className="mb-3 text-sm font-semibold text-muted uppercase tracking-wide">
-        {t.upload.options}
-      </legend>
+    <fieldset disabled={disabled} className="space-y-4 border-t border-dashed border-line pt-5">
+      <legend className="pr-2 text-sm font-semibold text-ink">{t.upload.options}</legend>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t.upload.expiry} htmlFor={`${id}-expiry`}>
           <select
@@ -113,16 +111,16 @@ export function TransferOptions({
             placeholder={t.upload.passwordPlaceholder}
             value={value.password}
             onChange={(e) => set('password', e.target.value)}
-            className={`${inputClass} pr-11`}
+            className={`${inputClass} pr-12`}
           />
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
             aria-label={showPassword ? t.upload.hidePassword : t.upload.showPassword}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 grid min-h-11 min-w-11 place-items-center rounded-r-md text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
           >
-            <EyeIcon />
+            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         </div>
       </Field>

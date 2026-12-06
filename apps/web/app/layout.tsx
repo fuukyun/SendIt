@@ -1,9 +1,26 @@
 import type { Metadata, Viewport } from 'next';
+import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { FileIcon } from '@/components/ui/icons';
+import { HeaderNav } from '@/components/header-nav';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { ParcelMark } from '@/components/ui/icons';
 import { t } from '@/lib/i18n';
 import './globals.css';
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-be-vietnam',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: t.appName,
@@ -12,42 +29,40 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#16171f' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f2eb' },
+    { media: '(prefers-color-scheme: dark)', color: '#141311' },
   ],
 };
 
+/** Runs before first paint to apply saved or OS theme without flashing. */
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('sendit:theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi">
+    <html
+      lang="vi"
+      suppressHydrationWarning
+      className={`${beVietnamPro.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
-        <header className="mx-auto flex w-full max-w-xl items-center gap-2.5 px-4 pt-8 pb-6">
+        <header className="mx-auto flex w-full max-w-xl items-center gap-2 px-4 pt-6 pb-5 sm:pt-8 sm:pb-6">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-md pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-brand-600 text-white">
-              <FileIcon />
+            <span className="grid size-8 place-items-center rounded-md bg-brand-600 text-white">
+              <ParcelMark width={18} height={18} />
             </span>
-            <span className="text-lg font-bold tracking-tight">{t.appName}</span>
+            <span className="text-base font-bold tracking-tight text-ink">{t.appName}</span>
           </Link>
-          <nav className="ml-auto flex gap-1 text-sm font-medium">
-            <Link
-              href="/"
-              className="rounded-lg px-3 py-1.5 text-muted hover:bg-subtle hover:text-ink"
-            >
-              {t.nav.send}
-            </Link>
-            <Link
-              href="/history"
-              className="rounded-lg px-3 py-1.5 text-muted hover:bg-subtle hover:text-ink"
-            >
-              {t.nav.history}
-            </Link>
-          </nav>
+          <HeaderNav />
+          <ThemeToggle />
         </header>
         <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-12">{children}</main>
-        <footer className="mx-auto w-full max-w-xl px-4 pb-8 text-center text-xs text-muted">
+        <footer className="mx-auto w-full max-w-xl border-t border-dashed border-line px-4 py-6 text-center text-xs text-muted">
           {t.footer}
         </footer>
       </body>

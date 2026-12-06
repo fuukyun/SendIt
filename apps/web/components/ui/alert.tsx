@@ -3,19 +3,19 @@ import { CheckIcon, InfoIcon, WarningIcon } from './icons';
 
 const TONES = {
   info: {
-    box: 'border-sky-300/60 bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-100 dark:border-sky-800',
+    box: 'border-line border-l-ink/60 bg-subtle text-ink',
     Icon: InfoIcon,
   },
   success: {
-    box: 'border-emerald-300/60 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100 dark:border-emerald-800',
+    box: 'border-emerald-700/25 border-l-emerald-700 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:border-l-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-100',
     Icon: CheckIcon,
   },
   warning: {
-    box: 'border-amber-300/70 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100 dark:border-amber-800',
+    box: 'border-amber-700/25 border-l-amber-700 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:border-l-amber-400 dark:bg-amber-950/50 dark:text-amber-100',
     Icon: WarningIcon,
   },
   error: {
-    box: 'border-red-300/60 bg-red-50 text-red-900 dark:bg-red-950/40 dark:text-red-100 dark:border-red-800',
+    box: 'border-red-700/25 border-l-red-700 bg-red-50 text-red-950 dark:border-red-500/30 dark:border-l-red-400 dark:bg-red-950/50 dark:text-red-100',
     Icon: WarningIcon,
   },
 };
@@ -33,7 +33,7 @@ export function Alert({
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded-xl border px-4 py-3 text-sm ${box}`}
+      className={`flex gap-3 rounded-md border border-l-3 px-4 py-3 text-sm ${box}`}
     >
       <Icon className="mt-0.5 shrink-0" />
       <div className="min-w-0 space-y-1">

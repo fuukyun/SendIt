@@ -1,6 +1,7 @@
 'use client';
 
 import type { TransferInfo } from '@sendit/shared';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { FileSummary } from '@/components/file-summary';
 import { Alert } from '@/components/ui/alert';
@@ -45,6 +46,7 @@ export function DownloadView({ shareToken }: { shareToken: string }) {
 
   const load = useCallback(
     async (token: string | undefined) => {
+      setState({ kind: 'loading' });
       try {
         const info = await api.getDownloadInfo(shareToken, token);
         setState(info.requiresPassword ? { kind: 'locked' } : { kind: 'ready', info });
@@ -94,22 +96,40 @@ export function DownloadView({ shareToken }: { shareToken: string }) {
   switch (state.kind) {
     case 'loading':
       return (
-        <Card className="flex items-center justify-center gap-3 py-16 text-muted">
-          <Spinner /> {t.download.loading}
+        <Card className="space-y-4">
+          <h1 className="sr-only">{t.download.title}</h1>
+          <div
+            role="status"
+            className="flex items-center justify-center gap-3 py-12 text-sm text-muted"
+          >
+            <Spinner />
+            <span>{t.download.loading}</span>
+          </div>
         </Card>
       );
     case 'unavailable':
       return (
-        <Card>
-          <Alert tone="info" title={t.download.unavailableTitle}>
-            {t.download.unavailable}
-          </Alert>
+        <Card className="space-y-5">
+          <h1 className="text-xl font-bold tracking-tight text-ink">
+            {t.download.unavailableTitle}
+          </h1>
+          <Alert tone="info">{t.download.unavailable}</Alert>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            {t.download.backHome}
+          </Link>
         </Card>
       );
     case 'error':
       return (
-        <Card>
+        <Card className="space-y-5">
+          <h1 className="text-xl font-bold tracking-tight text-ink">{t.download.title}</h1>
           <Alert tone="error">{t.common.error}</Alert>
+          <Button variant="secondary" block onClick={() => void load(accessToken)}>
+            {t.common.retry}
+          </Button>
         </Card>
       );
     case 'locked':
@@ -119,23 +139,29 @@ export function DownloadView({ shareToken }: { shareToken: string }) {
       const exhausted = info.downloadsRemaining !== null && info.downloadsRemaining <= 0;
       return (
         <Card className="space-y-6">
-          {info.title && <h1 className="text-xl font-bold break-words">{info.title}</h1>}
+          <h1 className="text-xl font-bold tracking-tight break-words text-ink">
+            {info.title || t.download.title}
+          </h1>
           {info.message && (
-            <p className="whitespace-pre-line break-words rounded-xl bg-subtle px-4 py-3 text-sm">
+            <p className="whitespace-pre-line break-words rounded-md border border-line bg-subtle px-4 py-3 text-sm leading-relaxed text-ink">
               {info.message}
             </p>
           )}
           <FileSummary name={info.file.name} size={info.file.size} />
           <Alert tone="warning">{t.download.notScanned}</Alert>
 
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-subtle px-3 py-2.5">
-              <dt className="text-muted">{t.download.expires}</dt>
-              <dd className="font-medium">{formatDateTime(info.expiresAt)}</dd>
+          <dl className="grid grid-cols-1 gap-3 border-t border-dashed border-line pt-5 text-sm sm:grid-cols-2">
+            <div className="rounded-md border border-line bg-subtle/70 px-3.5 py-2.5">
+              <dt className="text-xs text-muted">{t.download.expires}</dt>
+              <dd className="mt-0.5 font-mono font-medium text-ink tabular-nums">
+                {formatDateTime(info.expiresAt)}
+              </dd>
             </div>
-            <div className="rounded-xl bg-subtle px-3 py-2.5">
-              <dt className="text-muted">{t.manage.downloads}</dt>
-              <dd className="font-medium">{t.download.downloadsLeft(info.downloadsRemaining)}</dd>
+            <div className="rounded-md border border-line bg-subtle/70 px-3.5 py-2.5">
+              <dt className="text-xs text-muted">{t.manage.downloads}</dt>
+              <dd className="mt-0.5 font-medium text-ink">
+                {t.download.downloadsLeft(info.downloadsRemaining)}
+              </dd>
             </div>
           </dl>
 

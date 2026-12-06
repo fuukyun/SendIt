@@ -3,15 +3,15 @@ import { formatBytes } from '@/lib/format';
 
 export function FileSummary({ name, size }: { name: string; size: number }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+    <div className="flex min-w-0 items-center gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-brand-100 bg-brand-50 text-brand-text">
         <FileIcon />
       </span>
       <div className="min-w-0">
-        <p className="truncate font-semibold" title={name}>
+        <p className="truncate text-sm font-semibold text-ink sm:text-base" title={name}>
           {name}
         </p>
-        <p className="text-sm text-muted">{formatBytes(size)}</p>
+        <p className="font-mono text-xs text-muted tabular-nums">{formatBytes(size)}</p>
       </div>
     </div>
   );

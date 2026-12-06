@@ -25,10 +25,10 @@ export function UploadResult({
   return (
     <Card className="space-y-6">
       <div className="flex items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md border border-emerald-700/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-950/60 dark:text-emerald-200">
           <CheckIcon />
         </span>
-        <h1 className="text-xl font-bold">{t.result.title}</h1>
+        <h1 className="text-xl font-bold tracking-tight text-ink">{t.result.title}</h1>
       </div>
 
       <FileSummary name={result.file.name} size={result.file.size} />
@@ -36,20 +36,32 @@ export function UploadResult({
       {state.kind === 'loaded' && <TransferStatusAlert transfer={state.transfer} />}
       {state.kind === 'error' && <Alert tone="error">{t.common.error}</Alert>}
 
-      <CopyField label={t.result.shareLink} value={result.shareUrl} hint={t.result.shareHint} />
-      <CopyField label={t.result.manageLink} value={result.manageUrl} hint={t.result.manageHint} />
+      <div className="space-y-4 border-t border-dashed border-line pt-5">
+        <CopyField label={t.result.shareLink} value={result.shareUrl} hint={t.result.shareHint} />
+        <CopyField
+          label={t.result.manageLink}
+          value={result.manageUrl}
+          hint={t.result.manageHint}
+        />
+      </div>
 
-      <p className="text-sm text-muted">
-        {t.result.expiresAt}:{' '}
-        <span className="font-medium text-ink">{formatDateTime(result.expiresAt)}</span>
-      </p>
-
-      <p className="text-sm text-muted">
-        {t.history.saved}{' '}
-        <Link href="/history" className="font-medium text-brand-600 hover:underline">
-          {t.nav.history}
-        </Link>
-      </p>
+      <div className="space-y-1.5 border-t border-dashed border-line pt-4 text-sm text-muted">
+        <p>
+          {t.result.expiresAt}:{' '}
+          <span className="font-mono font-medium text-ink tabular-nums">
+            {formatDateTime(result.expiresAt)}
+          </span>
+        </p>
+        <p>
+          {t.history.saved}{' '}
+          <Link
+            href="/history"
+            className="font-semibold text-brand-text underline underline-offset-2 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            {t.nav.history}
+          </Link>
+        </p>
+      </div>
 
       <Button variant="secondary" block onClick={onReset}>
         {t.result.another}

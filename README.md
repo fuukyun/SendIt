@@ -4,7 +4,7 @@ A small self-hosted file transfer app in the spirit of WeTransfer. You upload on
 
 There are no accounts. Files go straight from the browser to storage and back, so the API never handles file data itself; it only signs short-lived upload and download URLs.
 
-Right now SendIt runs on a single machine. Share links point to `localhost`, so they only work on the computer running it.
+Locally, SendIt runs on a single machine with Docker for PostgreSQL and MinIO. It is also deployed online at https://senditvn.dpdns.org — see [Deployment](#deployment) for the production setup.
 
 ## How it works
 
@@ -105,11 +105,38 @@ All endpoints live under `/api`. Owner endpoints need `Authorization: Bearer <ma
 | `POST /d/:token/unlock`        | Exchange the password for a 30-minute access token            |
 | `POST /d/:token/url`           | Use one download and get a 60-second download URL             |
 
+## Deployment
+
+SendIt is deployed on a single Ubuntu 24.04 LTS container VPS (without Docker-in-Docker or open inbound ports) using free services end-to-end:
+
+| Part            | Production setup                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| Web & API       | Built with Node.js 22 + pnpm and managed by PM2 (`sendit-web` on `:3000`, `sendit-api` on `:4000`) |
+| Database        | Managed PostgreSQL on [Neon](https://neon.tech) (Frankfurt)                                        |
+| Storage         | MinIO binary built from source (`RELEASE.2025-10-15T17-29-55Z`), bound to `127.0.0.1:9000`         |
+| Reverse proxy   | Nginx on `127.0.0.1:8080` merging Web, API, and MinIO onto a single origin                         |
+| HTTPS & ingress | Locally-managed Cloudflare Tunnel (`cloudflared`) routing a `.dpdns.org` domain to `:8080`         |
+
+### Single-origin routing
+
+Nginx exposes all three services through one hostname so no extra ports or cross-origin S3 CORS rules are needed:
+
+- `/api/` → `http://127.0.0.1:4000` (NestJS API)
+- `/sendit` → `http://127.0.0.1:9000` (MinIO bucket, forwarding the original `Host` header so S3 SigV4 pre-signed URLs verify cleanly, with `proxy_request_buffering off`)
+- `/` → `http://127.0.0.1:3000` (Next.js web app)
+
+### Key production settings
+
+- `NEXT_PUBLIC_API_URL=` (empty) so the web app calls `/api` on the same origin.
+- `WEB_ORIGIN` and `S3_ENDPOINT` both set to `https://<your-domain>`.
+- `MULTIPART_THRESHOLD_BYTES=52428800` (50 MiB) and `MULTIPART_PART_BYTES=16777216` (16 MiB) so uploads up to 2 GB stay under Cloudflare Free's 100 MB per-request body limit.
+- After a container restart, `service nginx start && pm2 resurrect` brings all services back up.
+
 ## Roadmap
 
 SendIt is meant to become a simple, private way to send large files without signing up for anything. Planned next:
 
-- **Run it on the internet**: Docker images for the API and web app, HTTPS, and a guide for a small VPS or a Cloudflare Tunnel.
+- **Containerized deployment**: Docker images for the API and web app to simplify one-command VPS deployments.
 - **Cloud storage**: AWS S3 or Cloudflare R2 instead of MinIO. The code already uses the S3 API, so this is mostly configuration.
 - **Several files per transfer**, bundled on the recipient's side.
 - **Send by email**: notify the recipient, and tell the sender when the file is downloaded.

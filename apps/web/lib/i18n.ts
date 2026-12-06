@@ -76,9 +76,11 @@ const vi = {
   },
 
   download: {
-    loading: 'Đang tải thông tin…',
+    title: 'Tải file xuống',
+    loading: 'Đang tải thông tin file…',
     unavailableTitle: 'Link không khả dụng',
     unavailable: 'Link không tồn tại, đã hết hạn, đã hết lượt tải hoặc file đã bị xóa.',
+    backHome: 'Gửi một file mới',
     lockedTitle: 'File được bảo vệ bằng mật khẩu',
     passwordLabel: 'Mật khẩu',
     unlock: 'Mở khóa',
@@ -97,6 +99,7 @@ const vi = {
 
   manage: {
     title: 'Quản lý file',
+    loading: 'Đang tải trạng thái file…',
     invalidLink: 'Link quản lý không hợp lệ. Hãy dùng đúng link được cấp sau khi tải lên.',
     notFound: 'Không tìm thấy file. Link quản lý có thể sai hoặc file đã bị xóa.',
     downloads: 'Lượt tải',
@@ -112,10 +115,17 @@ const vi = {
   nav: {
     send: 'Gửi file',
     history: 'Lịch sử',
+    mainLabel: 'Điều hướng chính',
+  },
+
+  theme: {
+    toDark: 'Chuyển sang giao diện tối',
+    toLight: 'Chuyển sang giao diện sáng',
   },
 
   history: {
     title: 'File đã gửi',
+    loading: 'Đang tải lịch sử đã gửi…',
     subtitle: 'Chỉ lưu trên trình duyệt này. Xóa dữ liệu trình duyệt sẽ mất lịch sử.',
     empty: 'Bạn chưa gửi file nào từ trình duyệt này.',
     sendFirst: 'Gửi file đầu tiên',
@@ -138,6 +148,7 @@ const vi = {
   common: {
     copy: 'Sao chép',
     copied: 'Đã sao chép',
+    retry: 'Thử lại',
     size: 'Dung lượng',
     error: 'Có lỗi xảy ra. Thử lại sau.',
     networkError: 'Không kết nối được tới máy chủ.',

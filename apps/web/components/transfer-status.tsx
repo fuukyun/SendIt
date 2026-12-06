@@ -11,11 +11,11 @@ export function TransferStatusAlert({ transfer }: { transfer: TransferStatusResp
       return (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl bg-subtle px-4 py-3 text-sm"
+          className="flex items-center gap-3 rounded-md border border-line bg-subtle px-4 py-3 text-sm"
         >
-          <Spinner className="shrink-0 text-brand-600" />
+          <Spinner className="shrink-0 text-brand-text" />
           <div>
-            <p className="font-semibold">{label}</p>
+            <p className="font-semibold text-ink">{label}</p>
             <p className="text-muted">{t.status.uploading}</p>
           </div>
         </div>

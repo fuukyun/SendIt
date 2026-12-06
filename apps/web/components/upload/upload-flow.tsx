@@ -144,20 +144,20 @@ export function UploadFlow() {
 
   return (
     <Card className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold">{t.upload.title}</h1>
-        <p className="mt-1 text-sm text-muted">{t.upload.subtitle}</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="text-xl font-bold tracking-tight text-ink">{t.upload.title}</h1>
+        <p className="font-mono text-xs text-muted">{t.upload.subtitle}</p>
       </div>
 
       {file ? (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-line bg-subtle/40 p-3.5">
           <FileSummary name={file.name} size={file.size} />
           {!uploading && (
             <Button
               variant="ghost"
               onClick={() => setFile(null)}
               aria-label={t.upload.remove}
-              className="px-2.5"
+              className="min-w-11 shrink-0 px-0"
             >
               <XIcon />
             </Button>
@@ -203,13 +203,13 @@ function UploadingState({
       : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 border-t border-dashed border-line pt-5">
       <div className="flex items-baseline justify-between text-sm">
-        <span className="font-semibold">{t.upload.uploading}</span>
-        <span className="font-mono tabular-nums">{Math.floor(fraction * 100)}%</span>
+        <span className="font-semibold text-ink">{t.upload.uploading}</span>
+        <span className="font-mono text-ink tabular-nums">{Math.floor(fraction * 100)}%</span>
       </div>
       <ProgressBar value={fraction} label={t.upload.uploading} />
-      <div className="flex justify-between text-xs text-muted tabular-nums">
+      <div className="flex justify-between font-mono text-xs text-muted tabular-nums">
         <span>{bytesPerSecond ? t.upload.speed(bytesPerSecond) : '…'}</span>
         <span>{remaining !== null ? t.upload.remaining(remaining) : ''}</span>
       </div>
