@@ -4,7 +4,7 @@ A small self-hosted file transfer app in the spirit of WeTransfer. You upload on
 
 There are no accounts. Files go straight from the browser to storage and back, so the API never handles file data itself; it only signs short-lived upload and download URLs.
 
-Locally, SendIt runs on a single machine with Docker for PostgreSQL and MinIO. It is also deployed online at https://senditvn.dpdns.org — see [Deployment](#deployment) for the production setup.
+Locally, SendIt runs on a single machine with Docker for PostgreSQL and MinIO. It is also deployed online at https://senditvn.vercel.app/ — see [Deployment](#deployment) for the production setup.
 
 ## How it works
 
@@ -107,30 +107,48 @@ All endpoints live under `/api`. Owner endpoints need `Authorization: Bearer <ma
 
 ## Deployment
 
-SendIt is deployed on a single Ubuntu 24.04 LTS container VPS (without Docker-in-Docker or open inbound ports) using free services end-to-end:
+SendIt is deployed using free managed services end-to-end (no VPS, Nginx, or Cloudflare Tunnel required):
 
-| Part            | Production setup                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| Web & API       | Built with Node.js 22 + pnpm and managed by PM2 (`sendit-web` on `:3000`, `sendit-api` on `:4000`) |
-| Database        | Managed PostgreSQL on [Neon](https://neon.tech) (Frankfurt)                                        |
-| Storage         | MinIO binary built from source (`RELEASE.2025-10-15T17-29-55Z`), bound to `127.0.0.1:9000`         |
-| Reverse proxy   | Nginx on `127.0.0.1:8080` merging Web, API, and MinIO onto a single origin                         |
-| HTTPS & ingress | Locally-managed Cloudflare Tunnel (`cloudflared`) routing a `.dpdns.org` domain to `:8080`         |
+| Part     | Production setup                                                                   |
+| -------- | ---------------------------------------------------------------------------------- |
+| Web      | [Vercel](https://vercel.com) (`apps/web`, Next.js) with custom domain              |
+| API      | [Render](https://render.com) (`apps/api`, NestJS on Node.js 22)                    |
+| Database | Managed PostgreSQL on [Neon](https://neon.tech)                                    |
+| Storage  | [Cloudflare R2](https://developers.cloudflare.com/r2/) via the S3 API (10 GB free) |
 
-### Single-origin routing
+### 1. Cloudflare R2
 
-Nginx exposes all three services through one hostname so no extra ports or cross-origin S3 CORS rules are needed:
+Create a bucket (e.g. `sendit`), generate an R2 API token with **Object Read & Write** permission on that bucket, and add a CORS policy so browsers can upload directly to R2 (`ExposeHeaders` must include `ETag` for multipart uploads):
 
-- `/api/` → `http://127.0.0.1:4000` (NestJS API)
-- `/sendit` → `http://127.0.0.1:9000` (MinIO bucket, forwarding the original `Host` header so S3 SigV4 pre-signed URLs verify cleanly, with `proxy_request_buffering off`)
-- `/` → `http://127.0.0.1:3000` (Next.js web app)
+```json
+[
+  {
+    "AllowedOrigins": ["https://<your-domain>"],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
 
-### Key production settings
+### 2. Render (API)
 
-- `NEXT_PUBLIC_API_URL=` (empty) so the web app calls `/api` on the same origin.
-- `WEB_ORIGIN` and `S3_ENDPOINT` both set to `https://<your-domain>`.
-- `MULTIPART_THRESHOLD_BYTES=52428800` (50 MiB) and `MULTIPART_PART_BYTES=16777216` (16 MiB) so uploads up to 2 GB stay under Cloudflare Free's 100 MB per-request body limit.
-- After a container restart, `service nginx start && pm2 resurrect` brings all services back up.
+Create a Node Web Service from the repository root:
+
+- **Build command**: `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @sendit/shared build && pnpm --filter @sendit/api build && pnpm --filter @sendit/api db:deploy`
+- **Start command**: `node apps/api/dist/main.js`
+- **Health check path**: `/api/health`
+- **Environment variables**: `NODE_VERSION=22`, `NODE_ENV=production`, `API_PORT=10000`, `WEB_ORIGIN=https://<your-domain>`, `DATABASE_URL` (Neon with `?sslmode=require`), `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`, `S3_REGION=auto`, `S3_BUCKET=sendit`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `APP_SECRET` (≥ 32 random chars, not starting with `dev-only`), `RATE_LIMIT_ENABLED=true`.
+
+Render's free tier spins down after 15 minutes of inactivity; an external cron pinging `GET /api/health` every 10 minutes keeps it warm.
+
+### 3. Vercel (Web)
+
+Import the repository with **Root Directory** set to `apps/web`, attach your custom domain (DNS record set to **DNS only** on Cloudflare so Vercel provisions SSL), and set:
+
+- `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` (no trailing slash)
+- `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com` (required by the CSP `connect-src` header in `apps/web/next.config.ts`)
 
 ## Roadmap
 
